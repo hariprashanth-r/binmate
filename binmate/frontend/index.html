@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>BinMate — Which bin? · Bengaluru</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #16231b;
+      --cream: #f4f1e6;
+      --paper: #fbfaf3;
+      --leaf: #1f7a3f;
+      --leaf-deep: #155c2e;
+      --lime: #c7f04a;
+      --line: #e3dfcf;
+      --shadow: 0 18px 40px -22px rgba(21, 35, 27, .55);
+
+      --wet: #2f9e54;
+      --dry: #2f74c2;
+      --sanitary: #d23b3b;
+      --hazardous: #e0892a;
+      --unsure: #7a7768;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { background: var(--cream); }
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      color: var(--ink);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      background-image:
+        radial-gradient(circle at 12% -8%, rgba(199,240,74,.35), transparent 42%),
+        radial-gradient(circle at 96% 4%, rgba(31,122,63,.16), transparent 38%);
+    }
+    .app {
+      width: 100%;
+      max-width: 460px;
+      padding: 22px 18px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Header */
+    header { padding-top: 8px; }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-family: "Bricolage Grotesque", sans-serif;
+      font-weight: 800; font-size: 27px; letter-spacing: -.02em;
+    }
+    .brand .dot {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: var(--leaf); position: relative; flex: none;
+      box-shadow: inset 0 0 0 3px var(--lime);
+    }
+    .brand .dot::after {
+      content: ""; position: absolute; inset: 9px 9px auto 9px; height: 4px;
+      border-radius: 4px; background: var(--lime);
+    }
+    .tagline {
+      margin-top: 8px; color: #5d6258; font-size: 15px; line-height: 1.45;
+      font-weight: 500;
+    }
+    .tagline b { color: var(--leaf-deep); font-weight: 600; }
+
+    /* Capture card */
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .drop {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 12px;
+      text-align: center; cursor: pointer;
+      background:
+        repeating-linear-gradient(45deg, #fff 0 16px, #faf8ee 16px 32px);
+      color: #6b7064;
+      transition: background .2s;
+    }
+    .drop:active { background: #f1eedd; }
+    .drop svg { width: 46px; height: 46px; color: var(--leaf); }
+    .drop .big { font-family: "Bricolage Grotesque", sans-serif; font-weight: 700; font-size: 19px; color: var(--ink); }
+    .drop .small { font-size: 13.5px; }
+    .drop img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; display: none;
+    }
+    .drop.has-image img { display: block; }
+    .drop.has-image .hint { display: none; }
+    .retake {
+      position: absolute; right: 12px; bottom: 12px; display: none;
+      background: rgba(22,35,27,.78); color: #fff; border: none;
+      font-family: "DM Sans"; font-weight: 600; font-size: 13px;
+      padding: 8px 14px; border-radius: 999px; backdrop-filter: blur(4px);
+    }
+    .drop.has-image .retake { display: block; }
+
+    input[type=file] { display: none; }
+
+    .cta {
+      width: 100%; border: none; cursor: pointer;
+      font-family: "Bricolage Grotesque", sans-serif; font-weight: 700;
+      font-size: 18px; letter-spacing: -.01em;
+      color: #06210f; background: var(--lime);
+      padding: 17px; border-radius: 16px;
+      box-shadow: 0 10px 22px -12px rgba(31,122,63,.8);
+      transition: transform .08s, filter .15s, opacity .15s;
+    }
+    .cta:active { transform: translateY(2px); }
+    .cta:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+
+    /* Loading */
+    .loading { display: none; align-items: center; gap: 12px; justify-content: center;
+      color: #5d6258; font-weight: 500; padding: 6px; }
+    .loading.show { display: flex; }
+    .spinner {
+      width: 22px; height: 22px; border-radius: 50%;
+      border: 3px solid #d8e6da; border-top-color: var(--leaf);
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Result */
+    .result { display: none; }
+    .result.show { display: block; animation: rise .35s ease both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+    .verdict {
+      color: #fff; padding: 18px 18px 16px; border-radius: 22px 22px 0 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .verdict .label { font-size: 13px; text-transform: uppercase; letter-spacing: .12em; opacity: .85; font-weight: 600; }
+    .verdict .cat { font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 34px; line-height: 1; margin-top: 4px; letter-spacing: -.02em; }
+    .bin-chip {
+      flex: none; text-align: center; background: rgba(255,255,255,.16);
+      border: 1px solid rgba(255,255,255,.3); border-radius: 14px;
+      padding: 10px 12px; min-width: 78px;
+    }
+    .bin-chip .t { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
+    .bin-chip .v { font-weight: 700; font-size: 15px; margin-top: 3px; font-family: "Bricolage Grotesque"; }
+
+    .detail {
+      background: var(--paper); border: 1px solid var(--line); border-top: none;
+      border-radius: 0 0 22px 22px; padding: 16px 18px 18px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .row .k { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: #8a8a7c; font-weight: 600; }
+    .row .v { font-size: 15.5px; line-height: 1.45; margin-top: 3px; }
+    .row .v.item { font-family: "Bricolage Grotesque"; font-weight: 700; font-size: 18px; }
+    .conf {
+      align-self: flex-start; font-size: 12.5px; font-weight: 600;
+      padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line);
+      color: #5d6258;
+    }
+    .conf b { text-transform: capitalize; }
+
+    .error {
+      display: none; background: #fdeceb; border: 1px solid #f3c4c1;
+      color: #9c2b27; padding: 14px 16px; border-radius: 16px;
+      font-size: 14px; line-height: 1.5;
+    }
+    .error.show { display: block; }
+
+    footer { text-align: center; color: #8a8a7c; font-size: 12.5px; line-height: 1.6; margin-top: 4px; }
+    footer b { color: var(--leaf-deep); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand"><span class="dot"></span> BinMate</div>
+      <p class="tagline">Snap any item — find out which <b>BBMP bin</b> it belongs in. Built for Bengaluru, powered by Gemini.</p>
+    </header>
+
+    <div class="card">
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept="image/*" capture="environment" />
+        <img id="preview" alt="preview" />
+        <div class="hint" style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L8 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-4l-1.5-2Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          <div class="big">Take or upload a photo</div>
+          <div class="small">Point your camera at the waste item</div>
+        </div>
+        <button type="button" class="retake" id="retake">Retake</button>
+      </label>
+    </div>
+
+    <button class="cta" id="check" disabled>Check the bin</button>
+
+    <div class="loading" id="loading"><div class="spinner"></div> Asking Gemini…</div>
+
+    <div class="error" id="error"></div>
+
+    <div class="result" id="result">
+      <div class="verdict" id="verdict">
+        <div>
+          <div class="label">Put it in</div>
+          <div class="cat" id="cat">Dry</div>
+        </div>
+        <div class="bin-chip">
+          <div class="t">Bin</div>
+          <div class="v" id="bin">Blue</div>
+        </div>
+      </div>
+      <div class="detail">
+        <div class="row"><div class="k">Item</div><div class="v item" id="item">—</div></div>
+        <div class="row"><div class="k">Why</div><div class="v" id="reason">—</div></div>
+        <div class="row"><div class="k">Disposal tip</div><div class="v" id="tip">—</div></div>
+        <div class="conf">Confidence: <b id="conf">—</b></div>
+      </div>
+    </div>
+
+    <footer>
+      Guidance follows BBMP source-segregation rules.<br>
+      Always double-check with your local collector. <b>Powered by Google Gemini.</b>
+    </footer>
+  </div>
+
+  <script>
+    const CATEGORY_COLORS = {
+      Wet: "var(--wet)", Dry: "var(--dry)", Sanitary: "var(--sanitary)",
+      Hazardous: "var(--hazardous)", Unsure: "var(--unsure)"
+    };
+
+    const fileInput = document.getElementById("file");
+    const drop = document.getElementById("drop");
+    const preview = document.getElementById("preview");
+    const retake = document.getElementById("retake");
+    const checkBtn = document.getElementById("check");
+    const loading = document.getElementById("loading");
+    const errorBox = document.getElementById("error");
+    const result = document.getElementById("result");
+
+    let selectedFile = null;
+
+    fileInput.addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      selectedFile = f;
+      preview.src = URL.createObjectURL(f);
+      drop.classList.add("has-image");
+      checkBtn.disabled = false;
+      result.classList.remove("show");
+      errorBox.classList.remove("show");
+    });
+
+    retake.addEventListener("click", (e) => {
+      e.preventDefault();
+      fileInput.value = "";
+      fileInput.click();
+    });
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.add("show");
+      result.classList.remove("show");
+    }
+
+    checkBtn.addEventListener("click", async () => {
+      if (!selectedFile) return;
+      errorBox.classList.remove("show");
+      result.classList.remove("show");
+      loading.classList.add("show");
+      checkBtn.disabled = true;
+
+      try {
+        const form = new FormData();
+        form.append("image", selectedFile);
+        const res = await fetch("/api/classify", { method: "POST", body: form });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Something went wrong.");
+        render(data);
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        loading.classList.remove("show");
+        checkBtn.disabled = false;
+      }
+    });
+
+    function render(d) {
+      const color = CATEGORY_COLORS[d.category] || "var(--unsure)";
+      document.getElementById("verdict").style.background = color;
+      document.getElementById("cat").textContent = d.category;
+      document.getElementById("bin").textContent = d.bin_color;
+      document.getElementById("item").textContent = d.item;
+      document.getElementById("reason").textContent = d.reason;
+      document.getElementById("tip").textContent = d.disposal_tip;
+      document.getElementById("conf").textContent = d.confidence;
+      document.getElementById("verdict").querySelector(".label").textContent =
+        d.category === "Unsure" ? "Not sure yet" : "Put it in";
+      result.classList.add("show");
+      result.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  </script>
+</body>
+</html>
