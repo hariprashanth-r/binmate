@@ -113,4 +113,4 @@ common items, and a multilingual mode (Kannada/Hindi).
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Replace `[Your Name]` before publishing.
+MIT — see [LICENSE](LICENSE). 
